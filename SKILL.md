@@ -2,10 +2,10 @@
 name: bootstrap-multiplatform-ai-docs
 description: >-
   Bootstrap or extend a project's shared AI development standards, knowledge
-  graph, and tool-specific instruction adapters. Use for AI project docs,
-  repository instructions, knowledge maps, or requests to adapt a project for
-  a named AI tool. Keeps shared standards platform-neutral and existing
-  tool configurations compatible.
+  graph, multi-agent acceptance workflow, and tool-specific instruction adapters.
+  Use for AI project docs, repository instructions, knowledge maps, or requests
+  to adapt a project for a named AI tool. Keeps shared standards platform-neutral
+  and existing tool configurations compatible.
 metadata:
   short-description: Shared AI project standards and adapters
 ---
@@ -18,13 +18,13 @@ Do not modify or replace another installed project-docs skill as part of this wo
 
 ## Modes
 
-- **Initialize** when the project needs AI-friendly instructions, a knowledge map, or domain documentation.
+- **Initialize** when the project needs AI-friendly instructions, a knowledge map, or domain documentation. Include the multi-agent acceptance workflow by default.
 - **Add an adapter** when the user says to adapt the existing project for a named AI tool. Treat this as an extension of the current registry and shared standard; do not restart discovery or ask the user to restate the project context.
 - **Update** when the user asks to revise existing standards, docs, or an adapter.
 
 For adapter work, read the project's `docs/ai/ADAPTER_REGISTRY.md` (or the location linked from its root instructions) first. Follow [the adapter protocol](references/adapter-protocol.md) for recognition, research, implementation, and registry updates.
 
-For new project documentation or a substantial knowledge-map refresh, read [the bootstrap workflow](references/bootstrap-workflow.md). Skip it when a request only adds or updates one adapter.
+For initialization or a substantial knowledge refresh, read [the bootstrap workflow](references/bootstrap-workflow.md) and use [the acceptance workflow and template guide](references/acceptance-template-guide.md) to establish missing acceptance artifacts. Reuse an existing acceptance directory, process, and templates, and honor an explicit opt-out. For a targeted Update or Add an adapter, work incrementally within the requested scope. Where acceptance is already enabled, link to its current workflow from new entrypoints and from existing entrypoints when the update covers their acceptance rules.
 
 ## Language
 
@@ -58,6 +58,8 @@ If no cross-tool standard exists, create `docs/ai/AI_DEVELOPMENT_STANDARD.md` wi
 
 Keep detailed architecture and domain facts in linked references, not in a giant rules file. Create or update root `AGENTS.md` as the Codex adapter and navigation entrypoint. Ensure its concise mandatory instructions point to the canonical standard and the relevant knowledge-map entry.
 
+Where acceptance is enabled, make the shared standard require Role Resolution before work, Dev Task Intake for development, evidence-based acceptance by the testing role, and the Hard Stop Gate before result-driven fixes. Give `AGENTS.md` and each generated tool entrypoint a short mandatory rule and a workflow link or supported path reference. Keep the complete decision rules and templates in their linked documents and respect the entrypoint's instruction budget.
+
 ### 3. Build or extend project knowledge
 
 Use the repository's existing doc conventions where possible. A typical `docs/ai/` set is:
@@ -67,9 +69,10 @@ Use the repository's existing doc conventions where possible. A typical `docs/ai
 - `API_LINKAGE.md`: business domain to frontend/API/backend mapping;
 - `DATABASE_INDEX.md`: business grouping and schema discovery pointers;
 - `DOC_REGISTRY.md`: source-file patterns and docs to synchronize;
+- `ACCEPTANCE_WORKFLOW.md`: role resolution, development intake, independent acceptance, and the stop condition;
 - `{service}/DOMAIN_MAP.md`: service-specific architecture and domain boundaries.
 
-Generate only documents supported by the workspace. Prefer compact tables and Mermaid diagrams with links over copied source code or full DDL. Sample representative controllers, API modules, entities, and migrations to establish links; label uncertain mappings as drafts instead of inventing them.
+When acceptance is enabled, link the workflow and acceptance ledger from the knowledge map. When generating the doc registry, include `docs/acceptance/**` in the anti-recursion ignore paths and include the project's custom acceptance location when applicable. Generate architecture and domain maps only where the workspace supports them. Prefer compact tables and Mermaid diagrams with links over copied source code or full DDL. Sample representative controllers, API modules, entities, and migrations to establish links; label uncertain mappings as drafts instead of inventing them.
 
 ### 4. Add requested tool adapters
 
@@ -91,6 +94,7 @@ Check that:
 - the canonical standard is identified in root instructions;
 - links in the knowledge map and registry resolve;
 - every adapter points to the same shared source and has its platform-specific files recorded;
+- when acceptance is in scope, workflow and template links resolve, the entrypoints carry the mandatory acceptance rules, and doc-sync treats acceptance artifacts as documentation;
 - preserved existing rules are not silently contradicted by new instructions;
 - examples do not contain real secrets;
 - requested validations that can be run succeed, or limitations are stated plainly.
