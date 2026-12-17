@@ -2,10 +2,10 @@
 name: bootstrap-multiplatform-ai-docs
 description: >-
   Bootstrap or extend a project's shared AI development standards, knowledge
-  graph, multi-agent acceptance workflow, and tool-specific instruction adapters.
-  Use for AI project docs, repository instructions, knowledge maps, or requests
-  to adapt a project for a named AI tool. Keeps shared standards platform-neutral
-  and existing tool configurations compatible.
+  graph, product documentation, module testing, multi-agent acceptance, and
+  tool-specific instruction adapters. Use for AI project docs, repository
+  instructions, knowledge maps, or adaptation to a named AI tool. Keeps shared
+  standards platform-neutral and existing tool configurations compatible.
 metadata:
   short-description: Shared AI project standards and adapters
 ---
@@ -18,13 +18,13 @@ Do not modify or replace another installed project-docs skill as part of this wo
 
 ## Modes
 
-- **Initialize** when the project needs AI-friendly instructions, a knowledge map, or domain documentation. Include the multi-agent acceptance workflow by default.
+- **Initialize** when the project needs AI-friendly instructions, a knowledge map, or domain documentation. Include the product documentation, module testing, and multi-agent acceptance workflows by default.
 - **Add an adapter** when the user says to adapt the existing project for a named AI tool. Treat this as an extension of the current registry and shared standard; do not restart discovery or ask the user to restate the project context.
 - **Update** when the user asks to revise existing standards, docs, or an adapter.
 
 For adapter work, read the project's `docs/ai/ADAPTER_REGISTRY.md` (or the location linked from its root instructions) first. Follow [the adapter protocol](references/adapter-protocol.md) for recognition, research, implementation, and registry updates.
 
-For initialization or a substantial knowledge refresh, read [the bootstrap workflow](references/bootstrap-workflow.md) and use [the acceptance workflow and template guide](references/acceptance-template-guide.md) to establish missing acceptance artifacts. Reuse an existing acceptance directory, process, and templates, and honor an explicit opt-out. For a targeted Update or Add an adapter, work incrementally within the requested scope. Where acceptance is already enabled, link to its current workflow from new entrypoints and from existing entrypoints when the update covers their acceptance rules.
+For initialization or a substantial knowledge refresh, read [the bootstrap workflow](references/bootstrap-workflow.md) and use the [acceptance guide](references/acceptance-template-guide.md) and [testing guide](references/testing-workflow-guide.md) to establish missing workflows and assets. Reuse equivalent project paths, processes, and templates. Honor explicit opt-outs. For a targeted Update or Add an adapter, work incrementally within the requested scope and reuse the project's existing workflows.
 
 ## Language
 
@@ -58,7 +58,7 @@ If no cross-tool standard exists, create `docs/ai/AI_DEVELOPMENT_STANDARD.md` wi
 
 Keep detailed architecture and domain facts in linked references, not in a giant rules file. Create or update root `AGENTS.md` as the Codex adapter and navigation entrypoint. Ensure its concise mandatory instructions point to the canonical standard and the relevant knowledge-map entry.
 
-Where acceptance is enabled, make the shared standard require Role Resolution before work, Dev Task Intake for development, evidence-based acceptance by the testing role, and the Hard Stop Gate before result-driven fixes. Give `AGENTS.md` and each generated tool entrypoint a short mandatory rule and a workflow link or supported path reference. Keep the complete decision rules and templates in their linked documents and respect the entrypoint's instruction budget.
+Where enabled, make the shared standard require Role Resolution, Dev Task Intake, independent acceptance, the Hard Stop Gate, and the testing rules in [the workflow integration steps](references/bootstrap-workflow.md#workflow-integration). Include concise mandatory rules and workflow links in `AGENTS.md` and generated tool entrypoints. Keep the complete procedures in the shared workflows and respect the entrypoint's instruction budget.
 
 ### 3. Build or extend project knowledge
 
@@ -70,11 +70,14 @@ Use the repository's existing doc conventions where possible. A typical `docs/ai
 - `DATABASE_INDEX.md`: business grouping and schema discovery pointers;
 - `DOC_REGISTRY.md`: source-file patterns and docs to synchronize;
 - `ACCEPTANCE_WORKFLOW.md`: role resolution, development intake, independent acceptance, and the stop condition;
+- `TESTING_WORKFLOW.md`: test intake, module scope, environment probes, tool roles, and test evidence;
 - `{service}/DOMAIN_MAP.md`: service-specific architecture and domain boundaries.
 
-When acceptance is enabled, link the workflow and acceptance ledger from the knowledge map. When generating the doc registry, include `docs/acceptance/**` in the anti-recursion ignore paths and include the project's custom acceptance location when applicable. Generate architecture and domain maps only where the workspace supports them. Prefer compact tables and Mermaid diagrams with links over copied source code or full DDL. Sample representative controllers, API modules, entities, and migrations to establish links; label uncertain mappings as drafts instead of inventing them.
+Include navigation to the enabled workflows, their ledgers, and the prototype, PRD, and test roots in the shared standard and knowledge map. Add the [default and custom doc-sync exclusions](references/bootstrap-workflow.md#workflow-integration) when creating or refreshing the doc registry. Generate architecture and domain maps where supported by repository evidence. Prefer compact tables, Mermaid diagrams, and links. Label uncertain mappings as drafts.
 
 ### 4. Add requested tool adapters
+
+Where testing or acceptance is enabled, apply the corresponding concise rules and links in [the workflow integration steps](references/bootstrap-workflow.md#workflow-integration) to new tool entrypoints. Update existing entrypoints when the request covers their workflow rules.
 
 For every requested tool, identify its exact product and current supported instruction and hook mechanisms. Use official, current documentation for capabilities likely to change. Do not infer behavior from a similar product name. Follow the adapter protocol. If the same name maps to multiple products, ask a concise clarification after completing independent work.
 
@@ -86,7 +89,10 @@ An adapter can be a tracked repository file, an out-of-repository project instru
 
 For each requested adapter, apply the documentation-sync hook default in step 4. Hooks are platform-specific: create a separate project-scoped configuration/script for each supported tool, after verifying its exact current behavior. Do not assume .cursor/hooks.json, .codex/hooks.json, or one tool's event names, payloads, trust flow, or commands apply to another assistant. Do not modify user-global hook configuration.
 
+For generated or updated hooks, apply registry exclusions before source matching in both edit reminders and end-of-turn checks. Use synthetic create/edit events for product docs, acceptance records, test assets, and Playwright output to verify exclusion alongside a source event that should still match.
+
 For database-backed services, derive connection identity from the relevant project configuration when appropriate, keep credentials out of tracked files, provide a safe example/template, and state which database a tool is expected to use. Never index or describe a different database as a fallback. Obtain user authorization before connecting to or changing external systems when required by the available tools. MCP remains independent from documentation-sync hooks; never create or rewrite MCP configuration as a side effect of adding a hook unless the user requests it.
+
 ### 6. Verify and report
 
 Check that:
@@ -94,7 +100,10 @@ Check that:
 - the canonical standard is identified in root instructions;
 - links in the knowledge map and registry resolve;
 - every adapter points to the same shared source and has its platform-specific files recorded;
-- when acceptance is in scope, workflow and template links resolve, the entrypoints carry the mandatory acceptance rules, and doc-sync treats acceptance artifacts as documentation;
+- when acceptance is in scope, its workflow, ledger, and template links resolve;
+- when in scope, the three product and test roots or their existing equivalents, `TESTING_WORKFLOW.md`, both test templates, and the test ledger are available and reachable from the standard and knowledge map;
+- acceptance and testing entrypoint rules stay concise, and published paired records resolve their version/module links, evidence, and defect IDs;
+- the doc registry has the default and applicable custom exclusions, and generated or updated hooks exclude these paths from source-change triggers;
 - preserved existing rules are not silently contradicted by new instructions;
 - examples do not contain real secrets;
 - requested validations that can be run succeed, or limitations are stated plainly.

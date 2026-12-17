@@ -9,7 +9,7 @@ Use this reference for first-time setup or when the user requests a substantial 
 3. Identify frontend API roots and proxies and connect them to backend context paths/controllers. Sample representative APIs/controllers; mark incomplete mappings as drafts.
 4. For Java/Spring services, inspect applicable `application*.yml`/`yaml` files for datasource URL and credentials only as needed to document the DB binding or prepare a local MCP adapter. Respect active/local profile conventions and dynamic datasource master configuration.
 5. Identify documentation dependencies, such as controllers to API linkage, API modules to frontend maps, and entities/mappers/migrations to database indexes.
-6. Locate any existing acceptance workflow, ledger, templates, per-requirement records, and doc-sync exclusions. Check existing agreement on where acceptance artifacts live and which rules or formats the team uses.
+6. Locate existing prototype and PRD directories, acceptance and test workflows, ledgers, templates, version/module records, test commands, and doc-sync exclusions. Resolve each logical root to the project's existing path where possible. For PRDs, inspect indexes and headings for discovery and open only in-scope module content.
 
 Prefer `rg`/`rg --files` or equivalent targeted file discovery. Do not call a global DB MCP before establishing which project DB is authoritative.
 
@@ -22,6 +22,7 @@ project/
 │   ├── AI_DEVELOPMENT_STANDARD.md    # canonical cross-tool rules
 │   ├── ADAPTER_REGISTRY.md           # extension record and known aliases
 │   ├── ACCEPTANCE_WORKFLOW.md        # multi-agent acceptance and hard stop
+│   ├── TESTING_WORKFLOW.md           # module testing, tooling, evidence
 │   ├── KNOWLEDGE_MAP.md              # topology and links
 │   ├── SERVICE_MAP.md                # service responsibilities
 │   ├── API_LINKAGE.md                # business/frontend/API/backend links
@@ -33,21 +34,50 @@ project/
 │   ├── templates/
 │   │   ├── ACCEPTANCE_SPEC_TEMPLATE.md
 │   │   └── VERIFICATION_REPORT_TEMPLATE.md
-│   └── <requirement-or-version-id>/  # created as work is enrolled in acceptance
-│       ├── ACCEPTANCE.md
+│   └── v<major>/v<major.minor>/<ID>/
+│       ├── ACCEPTANCE.md            # created when work is enrolled
 │       └── VERIFICATION_RESULT.md
+├── 产品原型/
+│   ├── README.md                     # prototype archive conventions
+│   └── v<major.minor>/               # prototype files by version
+├── 产品PRD/
+│   ├── README.md                     # module index and reading scope
+│   └── v<major.minor>/<module>.md    # module PRD
+├── 测试/
+│   ├── README.md                     # tools, commands, test asset ledger
+│   ├── templates/
+│   │   ├── TEST_CASES_TEMPLATE.md
+│   │   └── TEST_REPORT_TEMPLATE.md
+│   └── v<major>/v<major.minor>/
+│       ├── <ID>/
+│       │   ├── TEST_CASES.md
+│       │   ├── TEST_REPORT.md
+│       │   ├── evidence/
+│       │   └── scripts/
+│       └── v<major.minor>-e2e-<flow-id>/  # separate cross-module test assets
 └── <tool-specific files>             # e.g. .cursor/rules/, optional adapters
 ```
 
-Create the acceptance workflow, ledger, and templates by default during Initialize and a substantial knowledge refresh. Create requirement/version records as work enters acceptance. For architecture and domain maps, use repository evidence and add missing pieces incrementally.
+During Initialize and a substantial knowledge refresh, create the three roots, both workflows, ledgers, and templates by default. On first creating `产品原型/`, add a short README explaining version folders and the prototype archive. On first creating `产品PRD/`, add a README that indexes PRD versions and module subdocuments. Require developers and testers to read only the module(s) in scope. Prohibit opening an entire large PRD. Use its index or bounded section reads for a legacy monolithic PRD.
 
-## Acceptance integration
+When a project already has an equivalent root or asset, reuse it and preserve existing contents. Add missing items in place within scope, using an equivalent existing file when available. Preserve current version directories, identifiers, and custom workflows. Create version/module directories when actual records or assets are needed. Honor explicit opt-outs and link to existing artifacts only. Create architecture and domain maps where supported by repository evidence.
 
-1. Apply [the acceptance workflow and template guide](acceptance-template-guide.md). Preserve existing custom paths, process, records, and templates. Link to their equivalents and fill gaps in the existing layout within scope. If existing rules conflict, surface the conflict before changing the project's policy. Honor an explicit opt-out by skipping acceptance generation and links that would reference missing files.
-2. In the shared standard, require role resolution and ambiguity confirmation before work, development intake for missing decisions, independent testing ownership of formal results, and the Hard Stop Gate before result-driven fixes. Link to the canonical acceptance workflow for details.
-3. Link the workflow and ledger from the knowledge map. In `AGENTS.md` and tool entrypoints (such as an applicable Cursor `.cursor/rules/00-*.mdc`), include a concise mandatory rule to resolve or confirm the role, complete development intake, preserve testing ownership, and apply the Hard Stop Gate. Link or point to the actual workflow and keep the full procedure out of budget-limited entrypoints.
-4. When generating `DOC_REGISTRY.md`, include `docs/acceptance/**` under the anti-recursion ignore paths. Include the real project-relative patterns for custom acceptance locations when present. Ensure new or updated doc-sync hooks use these exclusions before source matching for both edit reminders and end-of-turn checks.
-5. For Add an adapter or a targeted Update, reuse the existing acceptance setup if present. Add navigation and mandatory rules to new entrypoints and to existing entrypoints when the update covers their acceptance rules. Limit changes to existing acceptance files to what the user requested or the scoped change requires.
+## Workflow integration
+
+### Acceptance integration
+
+Apply [the acceptance guide](acceptance-template-guide.md). In the shared standard, require role resolution, development intake, testing ownership of formal results, and the Hard Stop Gate. In `AGENTS.md` and tool entrypoints, include those mandatory rules in brief and link or point to the actual acceptance workflow. Also apply [the testing entrypoint and hook requirements](#product-and-testing-integration) when applicable. Record pairing with test assets using the existing project paths and version/module identifiers. Surface conflicts with existing project policy before changing it.
+
+### Product and testing integration
+
+1. Generate `TESTING_WORKFLOW.md`, the test ledger and two templates using [the testing guide](testing-workflow-guide.md). Link the workflows to each other when both are enabled. In the shared standard and knowledge map, include navigation to `产品原型/`, `产品PRD/`, `测试/`, `TESTING_WORKFLOW.md`, `测试/README.md`, and the acceptance workflow and ledger. Use actual paths or existing indexes. Include the module-only PRD rule in the shared standard.
+2. Add a short mandatory rule to `AGENTS.md` and tool entrypoints (for example an applicable Cursor `.cursor/rules/00-*.mdc`). An example in the default language:
+
+   > 测试前按测试流程一次确认缺项，只测当前模块或独立 E2E 链路。先探活，再探测并按能力分配浏览器走查与脚本回归。FAIL/BLOCKED 记录复现步骤和截图。有验收单时双向关联测试资产与验收裁决。
+
+   Point to the actual workflows. Keep the full procedure in the shared docs.
+3. When creating or refreshing `DOC_REGISTRY.md`, include `docs/acceptance/**`, `测试/**`, `产品PRD/**`, `产品原型/**`, and `.playwright/**` under anti-recursion ignore paths. Keep existing exclusions and include the project's actual custom acceptance, testing, product, and tool-output paths where used. For generated or updated hooks, normalize paths relative to the project root, support Unicode and spaces, and use exclusions before source matching for edit reminders and end-of-turn checks. Check create/edit events for each excluded root and a registered source file.
+4. For Add an adapter or a targeted Update, reuse enabled workflows and existing paths. Apply navigation and mandatory rules to new entrypoints and to existing entrypoints when the update covers those rules. Use the current registry for adapter hooks and limit shared document changes to the requested scope.
 
 ## Document responsibilities
 
@@ -55,7 +85,8 @@ Create the acceptance workflow, ledger, and templates by default during Initiali
 - `AI_DEVELOPMENT_STANDARD.md` contains cross-tool rules: project scope, relevant-doc discovery, behavior expectations, documentation-sync triggers, verification guidance, and data/tool boundaries.
 - `KNOWLEDGE_MAP.md` uses a Mermaid topology if it clarifies service relationships and links to detailed docs.
 - `ACCEPTANCE_WORKFLOW.md` defines role resolution, intake, acceptance states and ownership, and when the fix/retest cycle must stop.
-- The acceptance directory README indexes each enrolled requirement/version. Its ledger links to the individual specification and verification report, which retain the item and round histories.
+- `TESTING_WORKFLOW.md` defines module and E2E test scope, tool selection, environment probes, data isolation, and evidence requirements.
+- The acceptance and testing ledgers index the corresponding contracts, decisions, test assets, and round histories by version and module.
 - `SERVICE_MAP.md` records each service's role and key dependencies.
 - `API_LINKAGE.md` maps business domain, frontend views/pages, API modules, backend routes/controllers, and notes. Example columns: `业务域 | Admin views | Admin API | H5 pages | H5 API | Backend Controller | 备注`.
 - `DATABASE_INDEX.md` groups tables by business domain, identifies the configured database, and points to a suitable live schema source. Do not embed full DDL; do not invent columns or build an index from a different DB.
