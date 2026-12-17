@@ -102,6 +102,7 @@ Check that:
 - every adapter points to the same shared source and has its platform-specific files recorded;
 - when acceptance is in scope, its workflow, ledger, and template links resolve;
 - when in scope, the three product and test roots or their existing equivalents, `TESTING_WORKFLOW.md`, both test templates, and the test ledger are available and reachable from the standard and knowledge map;
+- generated test commands reflect verified shared or project environments, with generic guidance for unavailable tools;
 - acceptance and testing entrypoint rules stay concise, and published paired records resolve their version/module links, evidence, and defect IDs;
 - the doc registry has the default and applicable custom exclusions, and generated or updated hooks exclude these paths from source-change triggers;
 - preserved existing rules are not silently contradicted by new instructions;

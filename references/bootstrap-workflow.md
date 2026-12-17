@@ -70,7 +70,7 @@ Apply [the acceptance guide](acceptance-template-guide.md). In the shared standa
 
 ### Product and testing integration
 
-1. Generate `TESTING_WORKFLOW.md`, the test ledger and two templates using [the testing guide](testing-workflow-guide.md). Link the workflows to each other when both are enabled. In the shared standard and knowledge map, include navigation to `产品原型/`, `产品PRD/`, `测试/`, `TESTING_WORKFLOW.md`, `测试/README.md`, and the acceptance workflow and ledger. Use actual paths or existing indexes. Include the module-only PRD rule in the shared standard.
+1. Generate `TESTING_WORKFLOW.md`, the test ledger and two templates using [the testing guide](testing-workflow-guide.md). Probe shared local tools and project environments, then reflect verified commands and paths in the workflow, ledger, and template command fields. Use generic guidance for unavailable tools. Link the workflows to each other when both are enabled. In the shared standard and knowledge map, include navigation to `产品原型/`, `产品PRD/`, `测试/`, `TESTING_WORKFLOW.md`, `测试/README.md`, and the acceptance workflow and ledger. Use actual paths or existing indexes. Include the module-only PRD rule in the shared standard.
 2. Add a short mandatory rule to `AGENTS.md` and tool entrypoints (for example an applicable Cursor `.cursor/rules/00-*.mdc`). An example in the default language:
 
    > 测试前按测试流程一次确认缺项，只测当前模块或独立 E2E 链路。先探活，再探测并按能力分配浏览器走查与脚本回归。FAIL/BLOCKED 记录复现步骤和截图。有验收单时双向关联测试资产与验收裁决。

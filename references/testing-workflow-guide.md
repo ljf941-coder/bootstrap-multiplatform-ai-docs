@@ -21,11 +21,16 @@ Before executing cases, probe the configured frontend and backend ports or estab
 
 ### Tool detection and assignment（工具探测与分工）
 
-Detect executable tools in the current project and session. Inspect existing test commands, package manifests, the project Python virtual environment, and available native browser capabilities. Check actual availability before choosing a tool. Reuse verified project commands and installed runtimes. Record missing capabilities and fill the test ledger with commands confirmed for the project.
+Detect executable tools in the current project and session. Inspect existing test commands, package manifests, and available native browser capabilities. Probe the environments below and reuse an established project command when it is verified.
+
+- **Python + Playwright + `pytest`.** First probe `pytest` and `playwright` on PATH and any known shared local environment, such as `~/.venvs/playwright/bin/pytest`. Then check project environments such as `测试/.venv/bin/pytest` and `.venv/bin/pytest`, or their equivalents on the current platform. Confirm `pytest` runs and Playwright is importable under the same Python interpreter. Reuse a compatible environment as-is and honor project-specific isolation requirements.
+- **Playwright Agent CLI (`@playwright/cli`) and Skill.** Probe the global `playwright-cli` on PATH and any existing project-local CLI. Check for the companion Skill in supported locations, such as `~/.agents/skills/playwright-cli` and `.agents/skills/playwright-cli`. Verify the CLI is runnable separately from discovering the Skill. Reuse the global CLI and Skill where available. A usable global Skill needs no project copy.
 
 - Start with the agent's built-in Browser subagent when available. Assign it initial navigation, main-flow exploration, and visual review of layouts, spacing, and styles. Keep exploratory screenshots and observations in its own context and return concise findings. If the browser is exposed as a native tool, use it directly. If the host has no built-in Browser, use detected `@playwright/cli` for exploration and screenshots. With only a Playwright library or runner, use it for scoped browser checks and record visual coverage limits.
-- Use reusable Playwright scripts as the primary repeatable regression path when a runner is available. Detect the project's Python `venv` with `playwright` and `pytest`, or the project's `@playwright/test` setup. Save confirmed scenarios under the module's `scripts/` (or link its established equivalent) and run the selected module or integration suite from the terminal. Cover applicable core flows, form validation, boundaries, and API assertions. Assert zero unexpected console errors and the expected backend HTTP 403 for denied actions using approved test roles and known application routes. Record the tools actually used in the report.
+- Use reusable Playwright scripts as the primary repeatable regression path when a runner is available. Use the verified Python runner or detect the project's `@playwright/test` setup. Save confirmed scenarios under the module's `scripts/` (or link its established equivalent) and run the selected module or integration suite from the terminal. Cover applicable core flows, form validation, boundaries, and API assertions. Assert zero unexpected console errors and the expected backend HTTP 403 for denied actions using approved test roles and known application routes. Record the tools actually used in the report.
 - If third-party tools are unavailable, use the agent's available native browser, terminal, or read-only tools for supported checks. Record untested coverage and why it could not be exercised.
+
+During initialization, record the verified invocation, executable location, and required working directory in `TESTING_WORKFLOW.md`, `测试/README.md`, and the relevant template command fields. Use the project's actual paths. Prefer a home-relative path for a shared environment where applicable and a repository-relative path for a project environment. Quote paths for the user's shell. Adapt `pytest "<module-test-path>"`, `"$HOME/.venvs/playwright/bin/pytest" "<module-test-path>"`, or `"./测试/.venv/bin/pytest" "<module-test-path>"` only when the corresponding executable is verified. Use a generic placeholder or describe the fallback when no tool is verified.
 
 Use the available versions' official documentation for command and runtime details. [Playwright CLI](https://github.com/microsoft/playwright-cli), [Playwright for Python](https://playwright.dev/python/docs/intro), [Playwright Test](https://playwright.dev/docs/intro)
 
@@ -45,7 +50,7 @@ For each formal scope, keep `evidence/` and `scripts/` linkable. When a director
 
 ## Test asset ledger
 
-Use this structure for `测试/README.md`. Adapt links and list only verified tools and commands. Add one row for each module or independent integration flow when it has test assets.
+Use this structure for `测试/README.md`. Adapt links and list only verified tools and commands. Record the required working directory and environment in the tool table. Add one row for each module or independent integration flow when it has test assets.
 
 ```markdown
 # 测试目录与资产
@@ -81,6 +86,7 @@ Use this structure for `测试/templates/TEST_CASES_TEMPLATE.md`. Instantiate it
 - 大版本／小版本及需求、模块或链路 ID
 - PRD 模块、相关原型与验收文档链接
 - 测试环境、版本、测试数据与排除范围
+- 回归命令与工作目录（按实际探测结果填写）
 
 ## 逐项测试用例
 
@@ -110,6 +116,8 @@ Use this structure for `测试/templates/TEST_REPORT_TEMPLATE.md`. Instantiate i
 - 关联验收（如适用）
 
 ## 工具执行矩阵
+
+记录实际使用的命令、工作目录和环境。
 
 | 工具与版本 | 用途 | 执行命令或操作入口 | 覆盖用例 | 结果／受限说明 |
 | --- | --- | --- | --- | --- |
