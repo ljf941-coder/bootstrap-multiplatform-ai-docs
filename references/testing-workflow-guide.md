@@ -10,10 +10,10 @@ The testing and acceptance role tests one module or requirement per task. Use th
 
 Before testing, consult the user request, project conventions, and ledgers. Ask once in a single message for only the decisions still missing:
 
-1. Whether to create or update formal `TEST_CASES.md` and `TEST_REPORT.md`. With user confirmation, small changes can use lightweight quick verification (轻量快速验证). Report the result and visual evidence in chat without creating case or report documents.
+1. Whether to create or update formal `TEST_CASES.md` and `TEST_REPORT.md`. With user confirmation, small changes can use lightweight quick verification (轻量快速验证). Report the result and supporting evidence in chat without creating case or report documents. Apply the same screenshot retention rules.
 2. The requirement, version, and module ID when formal test assets or an acceptance record are needed. Reuse the existing version/module path when a match exists. Create a directory only for a new scope.
 
-Use `测试/v<major>/v<major.minor>/<ID>/` for a new module scope unless the project has an existing convention. Reuse `TEST_CASES.md` for later changes within that scope. Append new cases at the end with `TC-xx` IDs after the highest existing number. Record affected IDs and coverage changes in the same-version history, retaining prior IDs and their evidence. Use the same logical version and ID for paired acceptance, resolving existing physical paths through the ledgers. Standalone tests and cross-module E2E tests can close in the testing ledger without an acceptance record.
+Use `测试/v<major>/v<major.minor>/<ID>/` for a new module scope unless the project has an existing convention. Reuse `TEST_CASES.md` for later changes within that scope. Append new cases at the end with `TC-xx` IDs after the highest existing number. Record affected IDs and coverage changes in the same-version history, retaining prior IDs and textual evidence. Use the same logical version and ID for paired acceptance, resolving existing physical paths through the ledgers. Standalone tests and cross-module E2E tests can close in the testing ledger without an acceptance record.
 
 ### Environment probes（Fail-Fast）
 
@@ -26,7 +26,7 @@ Detect executable tools in the current project and session. Inspect existing tes
 - **Python + Playwright + `pytest`.** First probe `pytest` and `playwright` on PATH and any known shared local environment, such as `~/.venvs/playwright/bin/pytest`. Then check project environments such as `测试/.venv/bin/pytest` and `.venv/bin/pytest`, or their equivalents on the current platform. Confirm `pytest` runs and Playwright is importable under the same Python interpreter. Reuse a compatible environment as-is and honor project-specific isolation requirements.
 - **Playwright Agent CLI (`@playwright/cli`) and Skill.** Probe the global `playwright-cli` on PATH and any existing project-local CLI. Check for the companion Skill in supported locations, such as `~/.agents/skills/playwright-cli` and `.agents/skills/playwright-cli`. Verify the CLI is runnable separately from discovering the Skill. Reuse the global CLI and Skill where available. A usable global Skill needs no project copy.
 
-- Start with the agent's built-in Browser subagent when available. Assign it initial navigation, main-flow exploration, and visual review of layouts, spacing, and styles. Keep exploratory screenshots and observations in its own context and return concise findings. If the browser is exposed as a native tool, use it directly. If the host has no built-in Browser, use detected `@playwright/cli` for exploration and screenshots. With only a Playwright library or runner, use it for scoped browser checks and record visual coverage limits.
+- Start with the agent's built-in Browser subagent when available. Assign it initial navigation, main-flow exploration, and visual review of layouts, spacing, and styles. Keep exploratory observations in its own context and return concise findings. If the browser is exposed as a native tool, use it directly. If the host has no built-in Browser, use detected `@playwright/cli` for exploration and failure screenshots. With only a Playwright library or runner, use it for scoped browser checks and record visual coverage limits. Apply fail-only screenshot rules to browser tools and scripts.
 - Use reusable Playwright scripts as the primary repeatable regression path when a runner is available. Use the verified Python runner or detect the project's `@playwright/test` setup. Save confirmed scenarios under the module's `scripts/` (or link its established equivalent) and run the selected module or integration suite from the terminal. Cover applicable core flows, form validation, boundaries, and API assertions. Assert zero unexpected console errors and the expected backend HTTP 403 for denied actions using approved test roles and known application routes. Record the tools actually used in the report.
 - If third-party tools are unavailable, use the agent's available native browser, terminal, or read-only tools for supported checks. Record untested coverage and why it could not be exercised.
 
@@ -42,11 +42,14 @@ Prefix created business data with a recognizable marker (default `[AUTO_TEST]`) 
 
 ### Report and evidence（报告与取证）
 
-For formal tests, publish `TEST_REPORT.md` with the tested revision and environment, tool execution matrix, per-case outcomes, cleanup checks, and round history. Link the matching case file and, when paired, the acceptance specification and verdict using relative paths. Record `PENDING` for untested cases, `PASS` for confirmed results, `FAIL` for unmet expectations, and `BLOCKED` for impediments to execution.
+For formal tests, update one `TEST_REPORT.md` in place per version and module. Use it for the latest results and keep prior rounds as text in section 6, 轮次历史. Archive other versions in their own version directories. Never create retest-round subdirectories to retain reports or screenshots. Record the tested revision, environment, tool execution matrix, per-case outcomes, and cleanup checks. Link the matching cases and, when paired, the acceptance specification and verdict using relative paths. Use `PENDING` for untested cases, `PASS` for confirmed results, `FAIL` for unmet expectations, and `BLOCKED` for impediments to execution.
 
-Give every `FAIL` or `BLOCKED` issue a stable `DEF-xx`. Include the exact entry path, non-secret role and data setup, steps or command, expected and observed result, and a screenshot under the same module's `evidence/`. Embed the image using a relative Markdown link. For a service or tool blocker, capture a sanitized terminal or tool screenshot of the failed probe. If safe capture is unavailable, report the blocker immediately, name the evidence gap, and leave the evidence requirement open. A gap cannot substantiate a PASS or close the issue. For lightweight verification, report the same observations and available screenshots in chat.
+- **Fail-only screenshots.** Use command output, API response summaries, or read-only database results to support `PASS`. Never retain `PASS` screenshots. Configure automation such as Playwright or pytest to save screenshots only on `FAIL` or `BLOCKED`, and avoid automatic image output on successful paths. Retain only screenshots and any diagnostic traces for unresolved issues observed in the latest round.
+- **Capture open issues.** Give each `FAIL` or `BLOCKED` issue a stable `DEF-xx`. Include the exact entry path, non-secret role and data setup, steps or command, and expected and observed results. Save the screenshot under the module's `evidence/` and embed it with a relative Markdown link. For a service or tool blocker, capture a sanitized screenshot of the failed probe. If safe capture is unavailable, report the blocker and evidence gap immediately and leave the evidence requirement open. Use screenshots in lightweight chat reports only for unresolved `FAIL` or `BLOCKED` issues from that verification.
+- **Clean up on each retest.** After confirming a fix, immediately delete the defect's superseded screenshots and old `trace.zip` in `evidence/`. In the same update, replace expired image and trace links in `TEST_REPORT.md` and any paired `VERIFICATION_RESULT.md` with a brief note such as “复验已通过，旧截图已清理”. For issues still open, replace prior-round screenshots and traces with current evidence. If an issue was not rerun, drop prior-round attachments and note that fresh evidence is pending, retaining the issue's status and textual history. Restrict cleanup to evidence owned by the current version and module. Retain shared evidence still used by another unresolved issue from the latest round.
+- **Verify cleanup.** When all module cases pass and no defects remain, leave `evidence/` empty, including removal of any generated README placeholder. Record “过期证据截图 / Trace 清理核对” in the report's cleanup table. When an empty evidence directory is absent from a checkout, describe its cleared status in the reports so links still resolve.
 
-For each formal scope, keep `evidence/` and `scripts/` linkable. When a directory has no files yet, keep a short tracked README recording its pending evidence or automation status. Reuse equivalent directories in existing projects. Where both layers are enabled, follow [the dual-layer handoff](acceptance-template-guide.md#dual-layer-handoff) for paired version/module directories, defect IDs, and final adjudication.
+Keep `scripts/` linkable, with a short tracked README if automation is pending. Reuse equivalent directories in existing projects. Where both layers are enabled, follow [the dual-layer handoff](acceptance-template-guide.md#dual-layer-handoff) for paired version/module directories, defect IDs, and final adjudication.
 
 ## Test asset ledger
 
@@ -102,7 +105,7 @@ Use this structure for `测试/templates/TEST_CASES_TEMPLATE.md`. Instantiate it
 
 ## Test report template
 
-Use this structure for `测试/templates/TEST_REPORT_TEMPLATE.md`. Instantiate it as `TEST_REPORT.md`. Add the case and acceptance links when the referenced files exist. Create a stable heading anchor for each defect in the real report and replace each screenshot path with an existing file in `evidence/`.
+Use this structure for `测试/templates/TEST_REPORT_TEMPLATE.md`. Instantiate it as `TEST_REPORT.md`. Add the case and acceptance links when the referenced files exist. Create a stable heading anchor for each defect in the real report. Link existing screenshots only for unresolved `FAIL` or `BLOCKED` issues from the latest round.
 
 ```markdown
 # 测试报告
@@ -124,6 +127,8 @@ Use this structure for `测试/templates/TEST_REPORT_TEMPLATE.md`. Instantiate i
 
 ## 逐项结果
 
+PASS 填写命令输出、接口响应摘要或只读查库结果。
+
 | 用例 ID | 关联验收 ID | 状态 | 实际结果与证据 | 缺陷 ID |
 | --- | --- | --- | --- | --- |
 | TC-01 | AC-01（如适用） | PENDING |  |  |
@@ -136,15 +141,18 @@ Use this structure for `测试/templates/TEST_REPORT_TEMPLATE.md`. Instantiate i
 - 前置环境、角色和测试数据标识
 - 复现路径（起始页或命令，按顺序列出每一步）
 - 预期结果及实际结果
-- 证据截图（填写 `![脱敏证据](evidence/DEF-xx.png)`，使用实际文件名）
+- 当前轮次未解决问题截图（使用实际文件名，如 `![脱敏证据](evidence/DEF-xx.png)`）。复验通过后填写清理说明。
 - 修复或解除阻塞所需条件、复验记录
 
-## 测试数据清理核对
+## 测试数据与证据清理核对
 
-| 数据前缀／本轮标识 | 创建记录 | 清理方式及结果 | 核对结果或待处理原因 |
+| 核对项／本轮标识 | 核对对象 | 清理方式及结果 | 核对结果或待处理原因 |
 | --- | --- | --- | --- |
+| 过期证据截图 / Trace 清理核对 | 过期截图与 `trace.zip` | 记录删除结果 | 记录留存范围或证据目录清空结果 |
 
 ## 轮次历史
+
+按轮次保留文字结论、复验与清理记录。
 
 | 轮次与时间 | 测试范围及版本 | 通过／失败／受阻／未测 | 变更与待办 |
 | --- | --- | --- | --- |

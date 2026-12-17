@@ -22,10 +22,10 @@ When acceptance is in scope, use one linked pair of records per version and requ
 
 ### Independent testing and progress（独立测试验收与进度）
 
-- Follow [the testing workflow](testing-workflow-guide.md#test-workflow) when testing is enabled. Evaluate the current `ACCEPTANCE.md` criterion by criterion against the reviewable revision and environment. Record the adjudication and supporting evidence in `VERIFICATION_RESULT.md`. Use `PENDING` for untested items, `PASS` for criteria met with evidence, `FAIL` for criteria unmet, and `BLOCKED` when a missing prerequisite prevents verification.
+- Follow [the testing workflow](testing-workflow-guide.md#test-workflow) when testing is enabled. Evaluate the current `ACCEPTANCE.md` criterion by criterion against the reviewable revision and environment. Record the adjudication and supporting evidence in `VERIFICATION_RESULT.md`. Use `PENDING` for untested items, `PASS` for criteria met with evidence, `FAIL` for criteria unmet, and `BLOCKED` when a missing prerequisite prevents verification. Support `PASS` with command output, API response summaries, or read-only database results.
 - Calculate 验证进度 as `已通过必填项数 / 总必填验收项数 × 100%`. Count required items from the current specification, including new or untested items. Show the counts alongside the percentage. With zero required items, report 0% and request measurable required criteria. Round only for display and reserve 100% for exact completion.
 - Set 验证结论 to `验证中` during verification or while evidence is pending, or `验证未通过` when a required item fails or any `BLOCKED` item remains unresolved at the end of a round. Set `验证通过` only when all required items in the current scope are `PASS`, progress is exactly 100%, and no `BLOCKED` item remains unresolved. Record optional failures in the details and defect list. Before publishing a pass, account for newly added optional items by verifying them or recording an agreed exclusion from the current scope in the specification.
-- Record actionable findings as `DEF-xx`, link each to its `AC-xx`, and record reproduction, evidence, and retest. Indicate whether developer intervention is needed and record the round outcome. On handoff, add new rows as `PENDING` and return affected rows with stale evidence to `PENDING` until reverified. Preserve prior evidence and round history. Synchronize the current summary and the ledger with the item results.
+- Record actionable findings as `DEF-xx`, link each to its `AC-xx`, and record reproduction, evidence, and retest. Indicate whether developer intervention is needed and record the round outcome. On handoff, add new rows as `PENDING` and return affected rows with stale evidence to `PENDING` until reverified. Preserve prior findings and round history in text. Synchronize the current summary and the ledger with the item results.
 - The testing and acceptance role owns formal results, including the verdict, progress, item states, and defect closure. The development role may append repair notes, changed revisions, and retest pointers to the report. It must leave the formal results and PASS states to the testing and acceptance role.
 
 ### Hard Stop Gate（排查修复前置中断）
@@ -39,10 +39,10 @@ When asked to investigate or fix based on `VERIFICATION_RESULT.md`, first compar
 ## Dual-layer handoff
 
 1. **Acceptance contract and verdict.** `ACCEPTANCE.md` holds the development scope, acceptance criteria and stable `AC-xx` IDs. `VERIFICATION_RESULT.md` is the testing role's final adjudication. If formal acceptance is requested before the specification exists, request the development role's baseline and keep adjudication pending. Derive acceptance results from the current criteria and linked evidence. The acceptance progress denominator remains the required `AC-xx` items.
-2. **Testing assets.** Pair the acceptance directory with `测试/v<major>/v<major.minor>/<ID>/` using the same logical version and ID. Use the ledgers to map preserved custom or legacy paths. Test cases hold the detailed steps and their `AC-xx` mappings, and the test report records the evidence for each `TC-xx`. Keep test scripts and screenshots with the test assets. Tests with no acceptance contract, including standalone E2E, can complete using the test report and ledger alone.
-3. **Relative links.** In the top section of each paired `VERIFICATION_RESULT.md`, directly link the matching `TEST_CASES.md`, `TEST_REPORT.md`, `evidence/`, and `scripts/`. Calculate each relative path from that file and use actual directory names. The test report links back to the acceptance spec and verdict. Update both ledgers with the paired records. While an artifact is pending, show that status and add the link when the target exists. Before closing paired acceptance, resolve all four links and the required evidence links.
-4. **Defect handoff.** The testing role allocates each `DEF-xx` once per paired scope after checking both records, then mirrors the same ID one-to-one between the test report and verification defect table. Preserve allocated IDs on retest and use one row per defect even when it affects several cases or criteria. In the verdict, link to the matching defect anchor, list affected `TC-xx` and `AC-xx`, give a concise ordered reproduction path, and link the same screenshot with a relative path into `evidence/`. Mark findings outside acceptance scope in the table with their test-case mapping. The test report retains the complete evidence and full reproduction steps. On each retest, update both records while preserving formal verdict ownership and round history.
-5. **Existing records and opt-outs.** Integrate links and test records incrementally when dual-layer testing is in scope. Preserve historical records and their evidence. Existing or explicitly unpaired acceptance can continue with its established evidence in the verdict. Report missing evidence for the current scope to the tester for reconciliation.
+2. **Testing assets.** Pair the acceptance directory with `测试/v<major>/v<major.minor>/<ID>/` using the same logical version and ID. Use the ledgers to map preserved custom or legacy paths. Test cases hold the detailed steps and their `AC-xx` mappings, and the test report records the evidence for each `TC-xx`. Keep scripts and any retained failure screenshots with the test assets. Tests with no acceptance contract, including standalone E2E, can complete using the test report and ledger alone.
+3. **Relative links.** In each paired verdict's top section, directly link the matching `TEST_CASES.md`, `TEST_REPORT.md`, and `scripts/`. Link `evidence/` when it contains retained evidence. Otherwise note its current status in text. Use actual relative paths. The test report links back to the acceptance spec and verdict. Update both ledgers with the paired records. While an artifact is pending, show its status until it can be linked. Before closing paired acceptance, verify that all published links resolve and that the current results have supporting evidence.
+4. **Defect handoff.** The testing role allocates each `DEF-xx` once per paired scope after checking both records, then mirrors the same ID one-to-one between the test report and verification defect table. Preserve IDs on retest and use one row per defect. In the verdict, link to the matching defect anchor, list affected `TC-xx` and `AC-xx`, and give an ordered reproduction path. Link the same screenshot only for unresolved `FAIL` or `BLOCKED` issues from the latest round. Mark findings outside acceptance scope with their test-case mapping. Follow [the testing cleanup rules](testing-workflow-guide.md#test-workflow) and replace expired links in both reports with a short status note when clearing screenshots or traces. Preserve formal verdict ownership and textual round history.
+5. **Existing records and opt-outs.** Integrate links and test records incrementally when dual-layer testing is in scope. Apply cleanup within the current version and module and keep older versions archived independently. Existing or explicitly unpaired acceptance can continue with its established verdict, using the same fail-only retention for new or reverified results. Report missing evidence for the current scope to the tester for reconciliation.
 
 ## Acceptance ledger
 
@@ -134,7 +134,7 @@ Use this structure for `docs/acceptance/templates/VERIFICATION_REPORT_TEMPLATE.m
 - 当前验收文档 `ACCEPTANCE.md`（填写相对链接）
 - 同版本模块用例 `TEST_CASES.md`（配对时填相对链接）
 - 同版本模块报告 `TEST_REPORT.md`（配对时填相对链接）
-- 证据目录 `evidence/`（配对时填相对链接）
+- 证据目录 `evidence/`（有留存证据时填相对链接，清空后填写清理说明）
 - 回归脚本目录 `scripts/`（配对时填相对链接）
 
 ## 逐项结果明细
@@ -145,7 +145,9 @@ Use this structure for `docs/acceptance/templates/VERIFICATION_REPORT_TEMPLATE.m
 
 ## 缺陷修复清单
 
-| 缺陷 ID／报告锚点 | 验收／测试 ID | 复现路径 | 证据截图相对链接 | 负责人 | 修复说明／提交 | 复验与关闭状态 |
+仅链接最新一轮未解决的 FAIL／BLOCKED 截图。复验通过后填写清理说明。
+
+| 缺陷 ID／报告锚点 | 验收／测试 ID | 复现路径 | 当前截图相对链接／清理说明 | 负责人 | 修复说明／提交 | 复验与关闭状态 |
 | --- | --- | --- | --- | --- | --- | --- |
 | DEF-xx | AC-xx／TC-xx |  |  |  |  |  |
 
@@ -158,6 +160,6 @@ Use this structure for `docs/acceptance/templates/VERIFICATION_REPORT_TEMPLATE.m
 ## Bootstrap verification
 
 - Check that the canonical workflow, ledger, templates, standard, knowledge map, and generated entrypoints refer to the same project paths. In a custom layout, check links and ignore patterns against the preserved directory.
-- For paired records, resolve all four asset links from the verdict, the test report's links back, and the screenshot and defect-anchor links. Check matching version/module IDs and the one-to-one defect mapping. Verify a standalone test can publish its report and evidence without requiring an acceptance record.
+- For paired records, resolve the verdict's asset links, the test report's links back, and any retained screenshot and defect-anchor links. Check matching version/module IDs and the one-to-one defect mapping. Confirm resolved defects retain a text record after screenshot and trace cleanup. Verify a standalone test can publish its report and evidence without requiring an acceptance record.
 - Walk through a same-version change, a new running round, a failed round handed to development, a consistent 100% pass, and a contradictory or stale pass. Confirm that IDs remain stable, formal results stay under testing ownership, fixes are scoped, and the gate stops development when appropriate.
 - Check that editing either acceptance record does not trigger a source-change reminder or follow-up. Review an opt-out or adapter-only run for unintended file creation.

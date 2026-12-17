@@ -73,9 +73,9 @@ Apply [the acceptance guide](acceptance-template-guide.md). In the shared standa
 1. Generate `TESTING_WORKFLOW.md`, the test ledger and two templates using [the testing guide](testing-workflow-guide.md). Probe shared local tools and project environments, then reflect verified commands and paths in the workflow, ledger, and template command fields. Use generic guidance for unavailable tools. Link the workflows to each other when both are enabled. In the shared standard and knowledge map, include navigation to `产品原型/`, `产品PRD/`, `测试/`, `TESTING_WORKFLOW.md`, `测试/README.md`, and the acceptance workflow and ledger. Use actual paths or existing indexes. Include the module-only PRD rule in the shared standard.
 2. Add a short mandatory rule to `AGENTS.md` and tool entrypoints (for example an applicable Cursor `.cursor/rules/00-*.mdc`). An example in the default language:
 
-   > 测试前按测试流程一次确认缺项，只测当前模块或独立 E2E 链路。先探活，再探测并按能力分配浏览器走查与脚本回归。FAIL/BLOCKED 记录复现步骤和截图。有验收单时双向关联测试资产与验收裁决。
+   > 测试前按流程一次确认缺项，只测当前模块或独立 E2E。先探活，再探测并分配走查与回归。FAIL/BLOCKED 记录复现步骤，只保留最新一轮未解决问题的截图。PASS 不存图，修复即清截图和 Trace，同时更新报告链接。
 
-   Point to the actual workflows. Keep the full procedure in the shared docs.
+   Point to the actual workflows. If acceptance is enabled, retain the requirement to link test assets and the verdict in both directions. Keep the full procedure in the shared docs.
 3. When creating or refreshing `DOC_REGISTRY.md`, include `docs/acceptance/**`, `测试/**`, `产品PRD/**`, `产品原型/**`, and `.playwright/**` under anti-recursion ignore paths. Keep existing exclusions and include the project's actual custom acceptance, testing, product, and tool-output paths where used. For generated or updated hooks, normalize paths relative to the project root, support Unicode and spaces, and use exclusions before source matching for edit reminders and end-of-turn checks. Check create/edit events for each excluded root and a registered source file.
 4. For Add an adapter or a targeted Update, reuse enabled workflows and existing paths. Apply navigation and mandatory rules to new entrypoints and to existing entrypoints when the update covers those rules. Use the current registry for adapter hooks and limit shared document changes to the requested scope.
 
